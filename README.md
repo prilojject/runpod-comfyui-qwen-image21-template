@@ -1,7 +1,7 @@
 # ComfyUI + Qwen-Image-2.1 Uncensored (Text-to-Image & Image Editing)
 
 <p align="center">
-  <a href="https://console.runpod.io/deploy?template=TEMPLATE_ID"><img src="assets/deploy-on-runpod.svg" alt="Deploy on RunPod" height="32"></a>
+  <a href="https://console.runpod.io/deploy?template=awwtrr4u2v"><img src="assets/deploy-on-runpod.svg" alt="Deploy on RunPod" height="32"></a>
 </p>
 
 One-click [RunPod](https://www.runpod.io/) Pod template: [ComfyUI](https://github.com/comfyanonymous/ComfyUI) with **Qwen-Image-2.1 Uncensored Omni v0.2** (ChatR Labs) ready for **text-to-image** and **image editing**.
@@ -11,13 +11,13 @@ One-click [RunPod](https://www.runpod.io/) Pod template: [ComfyUI](https://githu
   - `diffusion_models/qwen-image-2.1-omni-v0.2-INT8-ConvRot-comfy.safetensors` (7.26 GB), from `chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized`
   - `text_encoders/qwen3vl_8b_int8_convrot.safetensors` (9.35 GB) and `vae/qwen_image_2.1_vae_bf16.safetensors` (0.68 GB), from `Comfy-Org/Qwen-Image-2.1`
   - `loras/chatrlabs-omni-turbo-v0.2-4step-fp32.safetensors` and `loras/chatrlabs-omni-turbo-v0.2-8step-fp32.safetensors` (0.67 GB each), from the same ChatR Labs repo
-- **Workflows preloaded** in the *Workflows* panel (ChatR Labs Omni v0.2 examples, with the model pickers set to the INT8 files above): `omni-v0.2-35step-t2i`, `omni-v0.2-35step-i2i`, `omni-v0.2-8step-t2i`, `omni-v0.2-8step-i2i`, `omni-v0.2-4step-t2i`, `omni-v0.2-4step-i2i`. The sample edit image `woman.png` is in the input folder.
+- **Workflows preloaded** in the *Workflows* panel (ChatR Labs Omni v0.2 examples, with the model pickers set to the INT8 files above). Recommended default: the 35-step workflows, which use no LoRA: `omni-v0.2-35step-t2i`, `omni-v0.2-35step-i2i`, `omni-v0.2-8step-t2i`, `omni-v0.2-8step-i2i`, `omni-v0.2-4step-t2i`, `omni-v0.2-4step-i2i`. The sample edit image `woman.png` is in the input folder.
 - **GPU:** one 24 GB GPU (RTX 3090, RTX 4090, RTX A5000, L4) or bigger.
 - **Image:** `ghcr.io/prilojject/runpod-comfyui-qwen-image21-template:latest` (built by GitHub Actions from this repo).
 
 ## Quick start on RunPod
 
-**Deploy:** https://console.runpod.io/deploy?template=TEMPLATE_ID
+**Deploy:** https://console.runpod.io/deploy?template=awwtrr4u2v
 
 1. Deploy the template on a **24 GB GPU** or bigger.
 2. Open **Connect → HTTP 8188**. ComfyUI loads while the models download (~18.6 GB, first boot only). Reload the page when the download is done.
@@ -43,6 +43,13 @@ Models, outputs, inputs, workflows and logs live under `/workspace` (template de
 
 ## Measured test
 
-MEASURED
+Measured on 2026-12-28, SECURE RTX A5000 24 GB ($0.27/h):
+
+- Pod rented 12:54:18 BKK. ComfyUI v0.50.0 started at 12:57:49 BKK and `/system_stats` returned 200 at 12:57:53 BKK (~3 min 35 s after rental, mostly image pull). All model files (transformer, text encoder, VAE, both Turbo LoRAs) were listed by 12:58:17 BKK (~4 min).
+- All six preloaded workflows were present and identical to this repo.
+- `omni-v0.2-35step-t2i`, 1024x1024, landscape prompt: **166.1 s**, `omni-v0.2-35step-t2i_00001_.png`, 1.47 MB, valid PNG.
+- `omni-v0.2-8step-t2i` (Turbo), 1024x1024: **23.8 s**, valid PNG. The log shows 64 `NOT LOADED` warnings for the fused `img_mlp.gate_up` halves of the Turbo LoRA (bypass mode on the INT8 weights); attention LoRA parts load, and the image came out clean.
+- `omni-v0.2-35step-i2i` image edit with the sample `woman.png`: **165.7 s**, valid 1024x1024 PNG.
+- No errors in the ComfyUI log.
 
 License: MIT (this repo). Qwen-Image-2.1 weights are under the Qwen Research License; ComfyUI is GPL-3.0.

@@ -1,0 +1,252 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "woman.png"
+  },
+  "_meta": {
+   "title": "\u53c2\u8003\u56fe \u00b7 \u4e0a\u4f20\u6216\u66ff\u6362"
+  }
+ },
+ "2": {
+  "class_type": "JoinImageWithAlpha",
+  "inputs": {
+   "image": [
+    "1",
+    0
+   ],
+   "alpha": [
+    "1",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "\u8fd8\u539f\u53c2\u8003\u56fe\u7684\u900f\u660e\u901a\u9053"
+  }
+ },
+ "3": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Qwen3-VL 8B \u00b7 BF16"
+  }
+ },
+ "4": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  },
+  "_meta": {
+   "title": "Qwen Image 2.1 VAE \u00b7 BF16"
+  }
+ },
+ "5": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "prompt": "Show the same adult woman as in the reference, retaining her age, face, hair and natural build. Have her stand side-on at an open balcony door, one hand lifting the curtain, her weight on her back foot. She wears a loose ivory transparent shirt over an opaque espresso bandeau and high-waisted linen shorts. Backlight passes through the shirt's open hem and loose sleeves, revealing the shape of her waist beneath the layers. Soft morning light, natural skin texture, a quiet smile.",
+   "negative_prompt": "",
+   "resolution": 1024,
+   "clip": [
+    "3",
+    0
+   ],
+   "images.image_1": [
+    "2",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "\u7f16\u8f91\u6307\u4ee4 \u00b7 Qwen Image 2.1"
+  }
+ },
+ "6": {
+  "class_type": "GetImageSize",
+  "inputs": {
+   "image": [
+    "1",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "\u8bfb\u53d6\u7b2c\u4e00\u5f20\u53c2\u8003\u56fe\u5c3a\u5bf8"
+  }
+ },
+ "7": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "max(256, 32 * round(sqrt(1048576 * min(4, max(0.25, a / b))) / 32))",
+   "values.a": [
+    "6",
+    0
+   ],
+   "values.b": [
+    "6",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "\u8f93\u51fa\u5bbd\u5ea6 \u00b7 \u7ea6 1 MP\uff0c32 \u5bf9\u9f50"
+  }
+ },
+ "8": {
+  "class_type": "ComfyMathExpression",
+  "inputs": {
+   "expression": "max(256, 32 * round(sqrt(1048576 / min(4, max(0.25, a / b))) / 32))",
+   "values.a": [
+    "6",
+    0
+   ],
+   "values.b": [
+    "6",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "\u8f93\u51fa\u9ad8\u5ea6 \u00b7 \u7ea6 1 MP\uff0c32 \u5bf9\u9f50"
+  }
+ },
+ "9": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": [
+    "7",
+    1
+   ],
+   "height": [
+    "8",
+    1
+   ],
+   "batch_size": 1
+  },
+  "_meta": {
+   "title": "\u76ee\u6807\u753b\u5e03 \u00b7 \u5355\u5f20"
+  }
+ },
+ "10": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen-image-2.1-omni-v0.2-INT8-ConvRot-comfy.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "Omni v0.2 \u00b7 BF16"
+  }
+ },
+ "11": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "chatrlabs-omni-turbo-v0.2-4step-fp32.safetensors",
+   "strength_model": 1.0,
+   "model": [
+    "10",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Omni v0.2 Turbo \u00b7 4 steps \u00b7 strength 1.0"
+  }
+ },
+ "12": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "device": "auto",
+   "dtype": "default",
+   "model": [
+    "11",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "\u53c2\u8003\u56fe KV \u7f13\u5b58"
+  }
+ },
+ "13": {
+  "class_type": "ModelSamplingFlux",
+  "inputs": {
+   "max_shift": 0.6935483870967742,
+   "base_shift": 0.5,
+   "width": [
+    "7",
+    1
+   ],
+   "height": [
+    "8",
+    1
+   ],
+   "model": [
+    "12",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "\u52a8\u6001 FlowMatch shift \u00b7 \u65e0\u7ec8\u70b9\u62c9\u4f38"
+  }
+ },
+ "14": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 12345,
+   "steps": 4,
+   "cfg": 1.0,
+   "sampler_name": "er_sde",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "13",
+    0
+   ],
+   "positive": [
+    "5",
+    0
+   ],
+   "negative": [
+    "5",
+    1
+   ],
+   "latent_image": [
+    "9",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ER SDE \u00b7 4 steps \u00b7 CFG 1"
+  }
+ },
+ "15": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "14",
+    0
+   ],
+   "vae": [
+    "4",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "\u89e3\u7801\u56fe\u50cf"
+  }
+ },
+ "16": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "omni-v0.2-4step-i2i",
+   "images": [
+    "15",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "\u7f16\u8f91\u7ed3\u679c \u00b7 PNG"
+  }
+ }
+}

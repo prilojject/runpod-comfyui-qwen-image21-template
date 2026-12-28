@@ -1,0 +1,31 @@
+{
+  "name": "ComfyUI + Qwen-Image-2.1 Uncensored (Text-to-Image & Image Editing)",
+  "imageName": "ghcr.io/prilojject/runpod-comfyui-qwen-image21-template:latest",
+  "isPublic": true,
+  "isServerless": false,
+  "containerDiskInGb": 30,
+  "volumeInGb": 50,
+  "volumeMountPath": "/workspace",
+  "ports": "8188/http,22/tcp",
+  "dockerArgs": "",
+  "env": [
+    {
+      "key": "MODEL_REPO",
+      "value": "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized"
+    },
+    {
+      "key": "MODEL_REVISION",
+      "value": "main"
+    },
+    {
+      "key": "MODEL_FILE",
+      "value": "omni_v0.2/qwen-image-2.1-omni-v0.2-INT8-ConvRot-comfy.safetensors"
+    },
+    {
+      "key": "DOWNLOAD_TURBO",
+      "value": "true"
+    }
+  ],
+  "readme": "# ComfyUI + Qwen-Image-2.1 Uncensored (Text-to-Image & Image Editing)\n\nOne-click RunPod Pod template: ComfyUI v0.50.0 with Qwen-Image-2.1 Uncensored Omni v0.2 (ChatR Labs) ready for text-to-image and image editing.\n\n- **No Hugging Face token needed.** All files come from ungated repos: the INT8 ConvRot transformer and the 4-step / 8-step Turbo LoRAs from `chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized`, the INT8 ConvRot Qwen3-VL 8B text encoder and the BF16 VAE from `Comfy-Org/Qwen-Image-2.1`.\n- **Models downloaded on first boot (~18.6 GB):** transformer INT8 7.26 GB, text encoder INT8 9.35 GB, VAE 0.68 GB, Turbo LoRAs 0.67 GB each.\n- **Workflows preloaded:** `omni-v0.2-35step-t2i`, `omni-v0.2-35step-i2i` (quality, 35 steps, CFG 5), plus `omni-v0.2-8step-*` and `omni-v0.2-4step-*` Turbo workflows. Sample edit image `woman.png` is in the input folder.\n- **GPU:** one 24 GB GPU (RTX 3090, RTX 4090, RTX A5000, L4) or bigger.\n- **Measured on SECURE RTX A5000 24 GB (2026-12-28):** 1024x1024 text-to-image with the 35-step workflow in 166 s; 8-step Turbo text-to-image in 24 s; 35-step image edit in 166 s.\n\n## Quick start\n\n1. Deploy on a 24 GB GPU.\n2. Open Connect -> HTTP 8188. ComfyUI starts while models download on first boot. Reload the page when the download finishes.\n3. Open Workflows -> omni-v0.2-35step-t2i, write a prompt, press Run.\n\nOutputs: `/workspace/comfyui/output/`. Logs: `/workspace/logs/`.\n\nStorage: 30 GB container disk, 50 GB volume at `/workspace`.\n\nSource: https://github.com/prilojject/runpod-comfyui-qwen-image21-template\nImage: ghcr.io/prilojject/runpod-comfyui-qwen-image21-template:latest\n",
+  "category": "NVIDIA"
+}
